@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BEICO — Tool Life Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e28;
+  --bg4: #20263380;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #555b6e;
+  --accent: #4f8ef7;
+  --accent2: #2d5fd4;
+  --green: #28c98f;
+  --amber: #f4a727;
+  --red: #f25757;
+  --mono: 'DM Mono', monospace;
+  --sans: 'Sora', sans-serif;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ─── LOGIN SCREEN ─── */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(79,142,247,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 70%, rgba(40,201,143,0.08) 0%, transparent 70%),
+    var(--bg);
+}
+
+.login-card {
+  width: 400px;
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 48px 40px;
+  text-align: center;
+}
+
+.login-logo {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 32px;
+}
+
+.login-logo span {
+  display: block;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.login-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text2);
+  margin-bottom: 36px;
+  line-height: 1.6;
+}
+
+.btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 20px;
+  background: var(--bg3);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-google:hover { background: var(--bg4); border-color: rgba(255,255,255,0.2); }
+.btn-google svg { flex-shrink: 0; }
+
+.login-note {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--text3);
+}
+
+/* ─── MAIN LAYOUT ─── */
+#app { display: none; min-height: 100vh; }
+
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 220px;
+  height: 100vh;
+  background: var(--bg2);
+  border-right: 0.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 0.5px solid var(--border);
+}
+.sidebar-logo .co { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; color: var(--text3); text-transform: uppercase; }
+.sidebar-logo .app-name { font-size: 15px; font-weight: 600; color: var(--text); margin-top: 2px; }
+
+.sidebar-user {
+  padding: 14px 20px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.user-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent2), var(--green));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff;
+  flex-shrink: 0;
+}
+.user-info .name { font-size: 12px; font-weight: 500; color: var(--text); }
+.user-info .role-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+.nav-section { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; padding: 8px 10px 4px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 13px;
+  font-weight: 400;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: rgba(79,142,247,0.12); color: var(--accent); }
+.nav-item svg { flex-shrink: 0; opacity: 0.7; }
+.nav-item.active svg { opacity: 1; }
+
+.sidebar-footer {
+  padding: 14px 10px;
+  border-top: 0.5px solid var(--border);
+}
+
+/* ─── MAIN CONTENT ─── */
+.main {
+  margin-left: 220px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 56px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky; top: 0;
+  background: var(--bg);
+  z-index: 50;
+}
+
+.page-title { font-size: 15px; font-weight: 500; color: var(--text); }
+.page-sub { font-size: 12px; color: var(--text3); font-family: var(--mono); }
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #6aa0f9; }
+.btn-secondary { background: var(--bg3); color: var(--text); border: 0.5px solid var(--border2); }
+.btn-secondary:hover { background: var(--bg4); }
+.btn-danger { background: rgba(242,87,87,0.15); color: var(--red); border: 0.5px solid rgba(242,87,87,0.25); }
+.btn-danger:hover { background: rgba(242,87,87,0.25); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.content { padding: 28px; flex: 1; }
+
+/* ─── PAGES ─── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── METRICS ROW ─── */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.metric-card {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.metric-card .m-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; margin-bottom: 6px; }
+.metric-card .m-value { font-size: 28px; font-weight: 500; color: var(--text); line-height: 1; }
+.metric-card .m-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.metric-card.green .m-value { color: var(--green); }
+.metric-card.amber .m-value { color: var(--amber); }
+.metric-card.red .m-value { color: var(--red); }
+
+/* ─── TABLE ─── */
+.table-wrap {
+  background: var(--bg2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 0.5px solid var(--border);
+}
+.table-header h2 { font-size: 14px; font-weight: 500; }
+
+.table-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg3);
+  border: 0.5px solid var(--border2);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px; color: var(--text);
+}
+.table-search input {
+  background: none; border: none; outline: none;
+  color: var(--text); font-family: var(--sans); font-size: 13px;
+  width: 180px;
+}
+.table-search input::placeholder { color: var(--text3); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 11px 16px;
+  text-align: left;
+  border-bottom: 0.5px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+.tool-id { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.tool-desc { font-weight: 500; }
+.tool-type { color: var(--text2); font-size: 12px; }
+
+/* ─── STATUS BADGE ─── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-ok { background: rgba(40,201,143,0.12); color: var(--green); }
+.badge-low { background: rgba(244,167,39,0.12); color: var(--amber); }
+.badge-critical { background: rgba(242,87,87,0.15); color: var(--red); }
+.badge-retire { background: rgba(242,87,87,0.2); color: var(--red); border: 0.5px solid rgba(242,87,87,0.3); }
+
+/* ─── LIFE BAR ─── */
+.life-bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.life-bar-bg { flex: 1; height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; }
+.life-bar { height: 5px; border-radius: 3px; transition: width 0.4s; }
+.life-pct { font-family: var(--mono); font-size: 11px; color: var(--text3); min-width: 32px; text-align: right; }
+
+/* ─── MODAL ─── */
+.modal-bg {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius-lg);
+  width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-head {
+  padding: 22px 24px 18px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-head h3 { font-size: 15px; font-weight: 500; }
+.modal-close { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 0.5px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ─── FORM ─── */
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-control {
+  width: 100%;
+  background: var(--bg3);
+  border: 0.5px solid var(--border2);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-control:focus { border-color: var(--accent); }
+.form-control::placeholder { color: var(--text3); }
+select.form-control option { background: var(--bg2); }
+
+/* ─── RECUT LOG ─── */
+.log-entry {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.log-entry:last-child { border-bottom: none; }
+.log-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+.log-main .log-tool { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.log-main .log-desc { font-size: 13px; color: var(--text); margin: 2px 0; }
+.log-main .log-meta { font-size: 11px; color: var(--text3); }
+
+/* ─── ALERT BANNER ─── */
+.alert-bar {
+  background: rgba(242,87,87,0.08);
+  border: 0.5px solid rgba(242,87,87,0.2);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.alert-bar .alert-icon { color: var(--red); margin-top: 1px; flex-shrink: 0; }
+.alert-bar .alert-text { font-size: 13px; color: var(--text2); }
+.alert-bar .alert-text strong { color: var(--text); }
+
+/* ─── USERS PAGE ─── */
+.role-select {
+  background: var(--bg3);
+  border: 0.5px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--bg3);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 9999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s;
+  display: flex; align-items: center; gap: 8px;
+  max-width: 320px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success { border-color: rgba(40,201,143,0.3); }
+#toast.error { border-color: rgba(242,87,87,0.3); }
+
+/* ─── LOADING ─── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-state {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; padding: 48px; color: var(--text3); font-size: 13px;
+}
+
+/* ─── EMPTY ─── */
+.empty-state {
+  text-align: center; padding: 60px 24px; color: var(--text3);
+}
+.empty-state .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+/* ─── CONFIG NOTICE ─── */
+.config-banner {
+  background: rgba(79,142,247,0.08);
+  border: 0.5px solid rgba(79,142,247,0.25);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: var(--text2);
+}
+.config-banner code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(79,142,247,0.12);
+  color: var(--accent);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.config-banner strong { color: var(--text); }
+
+/* ─── APPROVAL BADGE ─── */
+.badge-pending { background: rgba(79,142,247,0.12); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     CONFIGURATION — FILL THESE IN
+════════════════════════════════════════ -->
+<script>
+const CONFIG = {
+  // 1. Your Google OAuth Client ID (from Google Cloud Console)
+  CLIENT_ID: '1030862374995-8jg2fgu1nua1fl1evfisp97fkf5umjin.apps.googleusercontent.com',
+
+  // 2. Your Google Sheets Spreadsheet ID
+  //    (from the URL: docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit)
+  SPREADSHEET_ID: '1SH1vujuIDzbsReFuqG3YkVDLnJkKG7JxFUqViQGbnak',
+
+  // 3. API Key (from Google Cloud Console → APIs & Services → Credentials)
+  API_KEY: 'AIzaSyCZJqj16dz_IvyspnQuJa2DZJEe8Dm27Pc',
+
+  // 4. Sheet names (must match exactly in your Google Sheet)
+  SHEETS: {
+    TOOLS:    'Tool Register',
+    RECUTS:   'Recut Log',
+    USERS:    'Users',
+    RETIREMENTS: 'Retirement Approvals'
+  }
+};
+</script>
+
+<!-- ═══════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span>BEICO</span>
+      Industries Pvt. Ltd.
+    </div>
+    <p class="login-title">Tool Life Management System<br>Sign in with your BEICO account to continue</p>
+    <button class="btn-google" onclick="handleSignIn()">
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <p class="login-note">Access restricted to authorized BEICO personnel only</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="co">BEICO Industries</div>
+      <div class="app-name">Tool Life System</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <div class="user-info">
+        <div class="name" id="user-name">Loading...</div>
+        <div class="role-badge" id="user-role-display">—</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('tools')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        Tool Register
+      </button>
+      <button class="nav-item" onclick="showPage('recuts')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Recut Log
+      </button>
+      <button class="nav-item" onclick="showPage('alerts')" id="nav-alerts">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Alerts
+      </button>
+      <div class="nav-section" id="section-admin" style="display:none">Admin</div>
+      <button class="nav-item" onclick="showPage('retirements')" id="nav-retirements" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Approvals
+      </button>
+      <button class="nav-item" onclick="showPage('users')" id="nav-users" style="display:none">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        User Management
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="handleSignOut()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="topbar-title">Dashboard</div>
+        <div class="page-sub" id="topbar-sub">Tool Life Management System</div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div id="page-dashboard" class="page active">
+        <div id="dash-config-notice" class="config-banner" style="display:none">
+          <strong>Setup required:</strong> Open this file and fill in <code>CONFIG.CLIENT_ID</code>, <code>CONFIG.SPREADSHEET_ID</code>, and <code>CONFIG.API_KEY</code> at the top of the script section. Also ensure your Google Sheet has sheets named: <code>Tool Register</code>, <code>Recut Log</code>, <code>Users</code>, <code>Retirement Approvals</code>.
+        </div>
+        <div class="metrics" id="dash-metrics">
+          <div class="metric-card"><div class="m-label">Total Tools</div><div class="m-value" id="m-total">—</div></div>
+          <div class="metric-card green"><div class="m-label">Active (OK)</div><div class="m-value" id="m-ok">—</div></div>
+          <div class="metric-card amber"><div class="m-label">Low Life</div><div class="m-value" id="m-low">—</div></div>
+          <div class="metric-card red"><div class="m-label">Critical / Retire</div><div class="m-value" id="m-crit">—</div></div>
+        </div>
+        <div id="dash-alerts"></div>
+        <div class="table-wrap">
+          <div class="table-header">
+            <h2>All Tools — Quick View</h2>
+            <button class="btn btn-secondary btn-sm" onclick="loadAll()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div id="dash-table-body">
+            <div class="loading-state"><div class="spinner"></div> Loading tool data...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TOOL REGISTER ── -->
+      <div id="page-tools" class="page">
+        <div class="table-wrap">
+          <div class="table-header">
+            <h2>Tool Register</h2>
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="table-search">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input id="tool-search" placeholder="Search tools..." oninput="filterTools()">
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-add-tool" onclick="openAddTool()" style="display:none">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Tool
+              </button>
+            </div>
+          </div>
+          <div id="tools-table-body">
+            <div class="loading-state"><div class="spinner"></div> Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RECUT LOG ── -->
+      <div id="page-recuts" class="page">
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:20px">
+          <div class="table-wrap">
+            <div class="table-header">
+              <h2>Recut Event Log</h2>
+            </div>
+            <div id="recuts-body">
+              <div class="loading-state"><div class="spinner"></div> Loading...</div>
+            </div>
+          </div>
+          <div id="recut-form-panel" style="display:none">
+            <div class="table-wrap" style="padding:20px">
+              <h3 style="font-size:14px;font-weight:500;margin-bottom:18px;color:var(--text)">Log a Recut Event</h3>
+              <div class="form-group">
+                <label>Tool Number</label>
+                <select class="form-control" id="rc-tool-id"></select>
+              </div>
+              <div class="form-group">
+                <label>Recut Date</label>
+                <input type="date" class="form-control" id="rc-date">
+              </div>
+              <div class="form-group">
+                <label>Machine ID</label>
+                <input class="form-control" id="rc-machine" placeholder="e.g. MC-01">
+              </div>
+              <div class="form-group">
+                <label>Parts Before Recut</label>
+                <input type="number" class="form-control" id="rc-parts" placeholder="0">
+              </div>
+              <div class="form-group">
+                <label>Remarks</label>
+                <textarea class="form-control" id="rc-remarks" rows="3" placeholder="Optional notes..."></textarea>
+              </div>
+              <button class="btn btn-primary" style="width:100%" onclick="submitRecut()">Submit Recut</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALERTS ── -->
+      <div id="page-alerts" class="page">
+        <div id="alerts-body">
+          <div class="loading-state"><div class="spinner"></div> Loading...</div>
+        </div>
+      </div>
+
+      <!-- ── RETIREMENTS ── -->
+      <div id="page-retirements" class="page">
+        <div class="table-wrap">
+          <div class="table-header">
+            <h2>Retirement Approvals</h2>
+          </div>
+          <div id="retirements-body">
+            <div class="loading-state"><div class="spinner"></div> Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── USERS ── -->
+      <div id="page-users" class="page">
+        <div class="table-wrap">
+          <div class="table-header">
+            <h2>User Management</h2>
+            <button class="btn btn-primary btn-sm" onclick="openAddUser()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add User
+            </button>
+          </div>
+          <div id="users-body">
+            <div class="loading-state"><div class="spinner"></div> Loading...</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Add/Edit Tool Modal -->
+<div class="modal-bg" id="modal-tool">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-tool-title">Add New Tool</h3>
+      <button class="modal-close" onclick="closeModal('modal-tool')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="tool-row-index">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tool Number *</label>
+          <input class="form-control" id="f-tool-id" placeholder="T-011">
+        </div>
+        <div class="form-group">
+          <label>Tool Type *</label>
+          <select class="form-control" id="f-tool-type">
+            <option>End Mill</option><option>Drill</option><option>Turning Insert</option>
+            <option>Face Mill</option><option>Tap</option><option>Reamer</option>
+            <option>Boring Bar</option><option>Thread Mill</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Tool Description *</label>
+          <input class="form-control" id="f-tool-desc" placeholder="e.g. Carbide End Mill 10mm">
+        </div>
+        <div class="form-group">
+          <label>Material</label>
+          <select class="form-control" id="f-tool-mat">
+            <option>Carbide</option><option>HSS</option><option>HSS-Co</option><option>CBN</option><option>Ceramic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Diameter (mm)</label>
+          <input type="number" class="form-control" id="f-tool-dia" placeholder="10">
+        </div>
+        <div class="form-group">
+          <label>Max Recuts Allowed</label>
+          <input type="number" class="form-control" id="f-tool-maxrc" placeholder="5">
+        </div>
+        <div class="form-group">
+          <label>Times Recut (current)</label>
+          <input type="number" class="form-control" id="f-tool-rc" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Total Parts Machined</label>
+          <input type="number" class="form-control" id="f-tool-parts" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Date Last Recut</label>
+          <input type="date" class="form-control" id="f-tool-lastrc">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Notes</label>
+          <input class="form-control" id="f-tool-notes" placeholder="Optional">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-tool')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTool()">Save Tool</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-bg" id="modal-user">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Add / Edit User</h3>
+      <button class="modal-close" onclick="closeModal('modal-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="user-row-index">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input class="form-control" id="f-user-name" placeholder="John Smith">
+      </div>
+      <div class="form-group">
+        <label>Google Email Address *</label>
+        <input class="form-control" id="f-user-email" placeholder="john@beicoind.com">
+      </div>
+      <div class="form-group">
+        <label>Role *</label>
+        <select class="form-control" id="f-user-role">
+          <option value="admin">Admin</option>
+          <option value="manager">Manager / MD</option>
+          <option value="operator">Operator</option>
+          <option value="viewer">Viewer</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-user')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Retire Tool Modal -->
+<div class="modal-bg" id="modal-retire">
+  <div class="modal" style="width:440px">
+    <div class="modal-head">
+      <h3>Request Tool Retirement</h3>
+      <button class="modal-close" onclick="closeModal('modal-retire')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="retire-tool-id">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:18px">This will submit a retirement request for approval by a Manager or Admin.</p>
+      <div class="form-group">
+        <label>Reason for Retirement</label>
+        <select class="form-control" id="retire-reason">
+          <option>Max recuts reached</option>
+          <option>Irreparable damage</option>
+          <option>Dimensional out-of-spec</option>
+          <option>Chipping / breakage</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Additional Notes</label>
+        <textarea class="form-control" id="retire-notes" rows="3" placeholder="Describe the condition..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-retire')">Cancel</button>
+      <button class="btn btn-danger" onclick="submitRetirement()">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════
+     GOOGLE API + APP LOGIC
+════════════════════════════════════════ -->
+<script>
+// ── State ──
+let currentUser = null;
+let currentRole = null;
+let allTools = [];
+let allRecuts = [];
+let allUsers = [];
+
+// ── Helpers ──
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.innerHTML = (type === 'success' ? '✓' : '✕') + ' ' + msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3000);
+}
+
+function can(action) {
+  const perms = {
+    admin:    ['view','edit','recut','retire','approve','manage_users'],
+    manager:  ['view','retire','approve'],
+    operator: ['view','recut','retire_request'],
+    viewer:   ['view']
+  };
+  return (perms[currentRole] || []).includes(action);
+}
+
+function getStatus(max, used) {
+  if (!max || max === 0) return { label: '✅ OK', cls: 'badge-ok' };
+  const rem = max - used;
+  const pct = rem / max;
+  if (used >= max)    return { label: '⛔ Retire', cls: 'badge-retire' };
+  if (pct <= 0.2)     return { label: '⚠ Critical', cls: 'badge-critical' };
+  if (pct <= 0.4)     return { label: '⚡ Low', cls: 'badge-low' };
+  return { label: '✅ OK', cls: 'badge-ok' };
+}
+
+function lifeBar(max, used) {
+  if (!max || max === 0) return '';
+  const pct = Math.max(0, Math.round(((max - used) / max) * 100));
+  const color = pct > 40 ? '#28c98f' : pct > 20 ? '#f4a727' : '#f25757';
+  return `<div class="life-bar-wrap">
+    <div class="life-bar-bg"><div class="life-bar" style="width:${pct}%;background:${color}"></div></div>
+    <span class="life-pct">${pct}%</span>
+  </div>`;
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`[onclick="showPage('${name}')"]`)?.classList.add('active');
+  const titles = {
+    dashboard: ['Dashboard', 'Overview & quick status'],
+    tools: ['Tool Register', 'All cutting tools'],
+    recuts: ['Recut Log', 'Recut event history'],
+    alerts: ['Alerts', 'Tools requiring attention'],
+    retirements: ['Retirement Approvals', 'Pending retirement requests'],
+    users: ['User Management', 'Access & roles'],
+  };
+  const [t, s] = titles[name] || ['', ''];
+  document.getElementById('topbar-title').textContent = t;
+  document.getElementById('topbar-sub').textContent = s;
+
+  if (name === 'tools')       renderToolsTable();
+  if (name === 'recuts')      renderRecutsPage();
+  if (name === 'alerts')      renderAlertsPage();
+  if (name === 'retirements') renderRetirementsPage();
+  if (name === 'users')       renderUsersPage();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+
+// ── Google Identity / OAuth ──
+function handleSignIn() {
+  if (CONFIG.CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com') {
+    // DEMO MODE — bypass auth for preview
+    demoMode();
+    return;
+  }
+  google.accounts.oauth2.initTokenClient({
+    client_id: CONFIG.CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/spreadsheets email profile',
+    callback: (resp) => {
+      if (resp.access_token) {
+        fetchUserProfile(resp.access_token);
+      }
+    }
+  }).requestAccessToken();
+}
+
+function handleSignOut() {
+  currentUser = null; currentRole = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function fetchUserProfile(token) {
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+    headers: { Authorization: 'Bearer ' + token }
+  })
+  .then(r => r.json())
+  .then(profile => {
+    currentUser = profile;
+    lookupUserRole(profile.email, token);
+  });
+}
+
+function lookupUserRole(email, token) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_ID}/values/${CONFIG.SHEETS.USERS}!A:D?key=${CONFIG.API_KEY}`;
+  fetch(url, { headers: { Authorization: 'Bearer ' + token } })
+  .then(r => r.json())
+  .then(data => {
+    const rows = data.values || [];
+    const match = rows.find(r => r[1]?.toLowerCase() === email.toLowerCase());
+    if (!match) {
+      alert('Access denied. Your account is not registered in this system. Contact your Admin.');
+      return;
+    }
+    currentRole = (match[2] || 'viewer').toLowerCase();
+    initApp();
+  });
+}
+
+// ── DEMO MODE (for preview without credentials) ──
+function demoMode() {
+  currentUser = { name: 'Demo User', email: 'demo@beico.com', picture: null };
+  currentRole = 'admin';
+  allTools = [
+    ['T-001','Carbide End Mill 10mm','End Mill','Carbide','10','5','2','','','450','2025-11-10','','',''],
+    ['T-002','HSS Drill 8mm','Drill','HSS','8','3','1','','','120','2026-01-05','','',''],
+    ['T-003','Carbide Insert CNMG','Turning Insert','Carbide','12','8','5','','','980','2025-09-22','','',''],
+    ['T-004','Carbide End Mill 6mm','End Mill','Carbide','6','5','3','','','310','2025-12-15','','',''],
+    ['T-005','Face Mill 50mm','Face Mill','Carbide','50','10','7','','','2100','2025-08-30','','',''],
+    ['T-006','Tap M8x1.25','Tap','HSS-Co','8','2','0','','','45','','','',''],
+    ['T-007','Reamer 12mm','Reamer','Carbide','12','6','4','','','560','2025-10-18','','',''],
+    ['T-008','Boring Bar 20mm','Boring Bar','Carbide','20','4','2','','','230','2025-12-01','','',''],
+    ['T-009','Thread Mill M10','Thread Mill','Carbide','10','5','1','','','180','2026-01-20','','',''],
+    ['T-010','Drill 5mm Solid Carbide','Drill','Carbide','5','4','3','','','390','2025-11-28','','',''],
+  ];
+  allRecuts = [
+    ['1','T-001','2025-08-14','1','John S.','MC-01','220','Standard recut'],
+    ['2','T-001','2025-11-10','2','John S.','MC-01','230','Slight chipping fixed'],
+    ['3','T-003','2025-04-03','1','Maria L.','L-02','185',''],
+    ['4','T-003','2025-06-19','2','Maria L.','L-02','200',''],
+    ['5','T-003','2025-08-11','3','Dev P.','L-02','198',''],
+    ['6','T-005','2025-08-30','1','Sam K.','MC-03','290',''],
+    ['7','T-007','2025-10-18','4','Sam K.','MC-02','140',''],
+    ['8','T-010','2025-11-28','3','Dev P.','L-01','131',''],
+  ];
+  allUsers = [
+    ['Suhrid Sanghvi','suhrid@beico.com','admin','2025-01-01'],
+    ['John Smith','john.s@beico.com','operator','2025-01-01'],
+    ['Maria Lopez','maria.l@beico.com','operator','2025-01-01'],
+    ['Dev Patel','dev.p@beico.com','operator','2025-01-01'],
+  ];
+  document.getElementById('dash-config-notice').style.display = 'block';
+  initApp();
+}
+
+function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Populate user info
+  const initials = currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('user-name').textContent = currentUser.name;
+  document.getElementById('user-role-display').textContent = currentRole.toUpperCase();
+
+  // Show/hide admin nav
+  if (can('approve') || currentRole === 'manager') {
+    document.getElementById('nav-retirements').style.display = 'flex';
+  }
+  if (currentRole === 'admin') {
+    document.getElementById('nav-users').style.display = 'flex';
+    document.getElementById('section-admin').style.display = 'block';
+    document.getElementById('nav-retirements').style.display = 'flex';
+  }
+  if (can('edit')) {
+    document.getElementById('btn-add-tool').style.display = 'inline-flex';
+  }
+  if (can('recut')) {
+    document.getElementById('recut-form-panel').style.display = 'block';
+  }
+
+  loadAll();
+}
+
+// ── DATA LAYER (Google Sheets API) ──
+function sheetsGet(range) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_ID}/values/${encodeURIComponent(range)}?key=${CONFIG.API_KEY}`;
+  return fetch(url).then(r => r.json()).then(d => d.values || []);
+}
+
+function sheetsAppend(sheet, values) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_ID}/values/${encodeURIComponent(sheet)}!A1:Z1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&key=${CONFIG.API_KEY}`;
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ values: [values] })
+  }).then(r => r.json());
+}
+
+function sheetsUpdate(range, values) {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SPREADSHEET_ID}/values/${encodeURIComponent(range)}?valueInputOption=RAW&key=${CONFIG.API_KEY}`;
+  return fetch(url, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ values: [values] })
+  }).then(r => r.json());
+}
+
+function loadAll() {
+  if (CONFIG.SPREADSHEET_ID === 'YOUR_SPREADSHEET_ID') {
+    // already in demo mode, just re-render
+    renderDashboard();
+    return;
+  }
+  Promise.all([
+    sheetsGet(`${CONFIG.SHEETS.TOOLS}!A5:N100`),
+    sheetsGet(`${CONFIG.SHEETS.RECUTS}!A3:H200`),
+    sheetsGet(`${CONFIG.SHEETS.USERS}!A2:D100`),
+  ]).then(([tools, recuts, users]) => {
+    allTools  = tools.filter(r => r[0]);
+    allRecuts = recuts.filter(r => r[0]);
+    allUsers  = users.filter(r => r[0]);
+    renderDashboard();
+  }).catch(e => {
+    toast('Error loading data. Check config.', 'error');
+  });
+}
+
+// ── RENDER DASHBOARD ──
+function renderDashboard() {
+  const tools = allTools.map(parseToolRow);
+  const ok    = tools.filter(t => t.status.cls === 'badge-ok').length;
+  const low   = tools.filter(t => t.status.cls === 'badge-low').length;
+  const crit  = tools.filter(t => t.status.cls === 'badge-critical' || t.status.cls === 'badge-retire').length;
+  document.getElementById('m-total').textContent = tools.length;
+  document.getElementById('m-ok').textContent    = ok;
+  document.getElementById('m-low').textContent   = low;
+  document.getElementById('m-crit').textContent  = crit;
+
+  // Alerts banner
+  const urgent = tools.filter(t => t.status.cls !== 'badge-ok');
+  const da = document.getElementById('dash-alerts');
+  if (urgent.length) {
+    da.innerHTML = `<div class="alert-bar">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-text"><strong>${urgent.length} tool(s) need attention:</strong> ${urgent.map(t=>t.id+' ('+t.status.label+')').join(', ')}</div>
+    </div>`;
+  }
+
+  // Table
+  const body = document.getElementById('dash-table-body');
+  if (!tools.length) { body.innerHTML = '<div class="empty-state"><div class="empty-icon">🔧</div><p>No tools found. Add tools to your Google Sheet.</p></div>'; return; }
+  body.innerHTML = `<table>
+    <thead><tr>
+      <th>Tool ID</th><th>Description</th><th>Type</th>
+      <th>Recuts</th><th>Life Remaining</th><th>Parts Made</th><th>Status</th>
+    </tr></thead>
+    <tbody>${tools.map(t => `<tr>
+      <td><span class="tool-id">${t.id}</span></td>
+      <td><span class="tool-desc">${t.desc}</span></td>
+      <td><span class="tool-type">${t.type}</span></td>
+      <td style="font-family:var(--mono);font-size:12px">${t.used}/${t.max}</td>
+      <td>${lifeBar(t.max, t.used)}</td>
+      <td style="font-family:var(--mono);font-size:12px">${parseInt(t.parts||0).toLocaleString()}</td>
+      <td><span class="badge ${t.status.cls}">${t.status.label}</span></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function parseToolRow(r) {
+  const max  = parseInt(r[5]) || 0;
+  const used = parseInt(r[6]) || 0;
+  return {
+    id: r[0], desc: r[1], type: r[2], mat: r[3], dia: r[4],
+    max, used, rem: max - used, parts: r[9] || 0,
+    lastRecut: r[10] || '', notes: r[13] || '',
+    status: getStatus(max, used),
+    rowIndex: allTools.indexOf(r) + 5
+  };
+}
+
+// ── RENDER TOOLS TABLE ──
+function renderToolsTable() {
+  const tools = allTools.map(parseToolRow);
+  const body = document.getElementById('tools-table-body');
+  if (!tools.length) { body.innerHTML = '<div class="loading-state"><div class="spinner"></div> Loading...</div>'; loadAll(); return; }
+
+  body.innerHTML = `<table>
+    <thead><tr>
+      <th>ID</th><th>Description</th><th>Type</th><th>Material</th><th>Dia (mm)</th>
+      <th>Recuts</th><th>Remaining</th><th>Life</th><th>Parts</th><th>Last Recut</th><th>Status</th>
+      ${can('edit') ? '<th>Actions</th>' : ''}
+    </tr></thead>
+    <tbody id="tools-filtered">${renderToolRows(tools)}</tbody>
+  </table>`;
+}
+
+function renderToolRows(tools) {
+  return tools.map(t => `<tr>
+    <td><span class="tool-id">${t.id}</span></td>
+    <td><span class="tool-desc">${t.desc}</span></td>
+    <td><span class="tool-type">${t.type}</span></td>
+    <td style="color:var(--text2);font-size:12px">${t.mat}</td>
+    <td style="font-family:var(--mono);font-size:12px">${t.dia}</td>
+    <td style="font-family:var(--mono);font-size:12px">${t.used}/${t.max}</td>
+    <td style="font-family:var(--mono);font-size:12px">${t.rem}</td>
+    <td>${lifeBar(t.max, t.used)}</td>
+    <td style="font-family:var(--mono);font-size:12px">${parseInt(t.parts||0).toLocaleString()}</td>
+    <td style="font-size:12px;color:var(--text2)">${t.lastRecut}</td>
+    <td><span class="badge ${t.status.cls}">${t.status.label}</span></td>
+    ${can('edit') ? `<td>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="openEditTool(${t.rowIndex})">Edit</button>
+        ${can('retire') ? `<button class="btn btn-danger btn-sm" onclick="openRetire('${t.id}')">Retire</button>` : ''}
+      </div>
+    </td>` : ''}
+  </tr>`).join('');
+}
+
+function filterTools() {
+  const q = document.getElementById('tool-search').value.toLowerCase();
+  const tools = allTools.map(parseToolRow).filter(t =>
+    t.id.toLowerCase().includes(q) ||
+    t.desc.toLowerCase().includes(q) ||
+    t.type.toLowerCase().includes(q)
+  );
+  const el = document.getElementById('tools-filtered');
+  if (el) el.innerHTML = renderToolRows(tools);
+}
+
+// ── RENDER RECUTS ──
+function renderRecutsPage() {
+  const recuts = [...allRecuts].reverse();
+  const body = document.getElementById('recuts-body');
+  if (!recuts.length) {
+    body.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>No recut events logged yet.</p></div>';
+  } else {
+    body.innerHTML = `<table>
+      <thead><tr><th>#</th><th>Tool</th><th>Date</th><th>Recut No.</th><th>Operator</th><th>Machine</th><th>Parts Before</th><th>Remarks</th></tr></thead>
+      <tbody>${recuts.map(r => `<tr>
+        <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">${r[0]}</td>
+        <td><span class="tool-id">${r[1]}</span></td>
+        <td style="font-size:12px;color:var(--text2)">${r[2]}</td>
+        <td style="font-family:var(--mono);font-size:12px">${r[3]}</td>
+        <td style="font-size:13px">${r[4]||'—'}</td>
+        <td style="font-family:var(--mono);font-size:12px">${r[5]||'—'}</td>
+        <td style="font-family:var(--mono);font-size:12px">${r[6]||'—'}</td>
+        <td style="font-size:12px;color:var(--text2)">${r[7]||''}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  // Populate tool dropdown in recut form
+  const sel = document.getElementById('rc-tool-id');
+  if (sel) {
+    sel.innerHTML = allTools.map(t => `<option value="${t[0]}">${t[0]} — ${t[1]}</option>`).join('');
+  }
+  const today = new Date().toISOString().split('T')[0];
+  const dt = document.getElementById('rc-date');
+  if (dt) dt.value = today;
+}
+
+function submitRecut() {
+  const toolId = document.getElementById('rc-tool-id').value;
+  const date   = document.getElementById('rc-date').value;
+  const machine= document.getElementById('rc-machine').value;
+  const parts  = document.getElementById('rc-parts').value;
+  const remark = document.getElementById('rc-remarks').value;
+  if (!toolId || !date) { toast('Tool and date are required.', 'error'); return; }
+
+  // Find tool and get current recut count
+  const toolRow = allTools.find(r => r[0] === toolId);
+  if (!toolRow) { toast('Tool not found.', 'error'); return; }
+  const currentRC = parseInt(toolRow[6]) || 0;
+  const newRC = currentRC + 1;
+  const logNum = allRecuts.length + 1;
+
+  const newEntry = [logNum, toolId, date, newRC, currentUser.name, machine, parts, remark];
+
+  if (CONFIG.SPREADSHEET_ID === 'YOUR_SPREADSHEET_ID') {
+    // Demo: update in memory
+    allRecuts.push(newEntry);
+    toolRow[6] = newRC;
+    toolRow[10] = date;
+    toast('Recut logged (demo mode — not saved to sheet)');
+    renderRecutsPage();
+    renderDashboard();
+    return;
+  }
+
+  sheetsAppend(CONFIG.SHEETS.RECUTS, newEntry).then(() => {
+    // Update Times Recut and Date Last Recut in Tool Register
+    const rowIdx = allTools.indexOf(toolRow) + 5;
+    return sheetsUpdate(`${CONFIG.SHEETS.TOOLS}!G${rowIdx}:K${rowIdx}`, [newRC, '', '', date, '']);
+  }).then(() => {
+    toast('Recut event logged successfully');
+    loadAll();
+    renderRecutsPage();
+    document.getElementById('rc-machine').value = '';
+    document.getElementById('rc-parts').value = '';
+    document.getElementById('rc-remarks').value = '';
+  }).catch(() => toast('Error saving recut. Check permissions.', 'error'));
+}
+
+// ── ALERTS ──
+function renderAlertsPage() {
+  const tools = allTools.map(parseToolRow).filter(t => t.status.cls !== 'badge-ok');
+  const body = document.getElementById('alerts-body');
+  if (!tools.length) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon" style="color:var(--green)">✓</div><p style="color:var(--green)">All tools are within acceptable life thresholds.</p></div>`;
+    return;
+  }
+  body.innerHTML = tools.map(t => `
+    <div class="alert-bar" style="margin-bottom:10px">
+      <div class="alert-icon">⚠</div>
+      <div class="alert-text" style="flex:1">
+        <strong>${t.id} — ${t.desc}</strong><br>
+        ${t.status.label} &nbsp;·&nbsp; ${t.used} of ${t.max} recuts used &nbsp;·&nbsp; ${t.rem} remaining
+        ${t.lastRecut ? ' &nbsp;·&nbsp; Last recut: '+t.lastRecut : ''}
+      </div>
+      ${can('retire') ? `<button class="btn btn-danger btn-sm" onclick="openRetire('${t.id}')">Retire</button>` : ''}
+    </div>
+  `).join('');
+}
+
+// ── RETIREMENTS ──
+function renderRetirementsPage() {
+  const body = document.getElementById('retirements-body');
+  if (CONFIG.SPREADSHEET_ID === 'YOUR_SPREADSHEET_ID') {
+    body.innerHTML = `<table>
+      <thead><tr><th>Tool</th><th>Requested By</th><th>Date</th><th>Reason</th><th>Status</th>${can('approve')?'<th>Action</th>':''}</tr></thead>
+      <tbody><tr>
+        <td><span class="tool-id">T-003</span></td>
+        <td>Dev P.</td>
+        <td style="font-size:12px;color:var(--text2)">2025-09-22</td>
+        <td style="font-size:12px">Max recuts reached</td>
+        <td><span class="badge badge-pending">Pending</span></td>
+        ${can('approve') ? `<td><div style="display:flex;gap:6px">
+          <button class="btn btn-primary btn-sm">Approve</button>
+          <button class="btn btn-danger btn-sm">Reject</button>
+        </div></td>` : ''}
+      </tr></tbody>
+    </table>`;
+    return;
+  }
+  sheetsGet(`${CONFIG.SHEETS.RETIREMENTS}!A2:G100`).then(rows => {
+    if (!rows.length) { body.innerHTML = '<div class="empty-state"><div class="empty-icon">✓</div><p>No pending retirement requests.</p></div>'; return; }
+    body.innerHTML = `<table>
+      <thead><tr><th>Tool</th><th>Requested By</th><th>Date</th><th>Reason</th><th>Notes</th><th>Status</th>${can('approve')?'<th>Action</th>':''}</tr></thead>
+      <tbody>${rows.map((r,i) => `<tr>
+        <td><span class="tool-id">${r[0]}</span></td>
+        <td>${r[1]}</td>
+        <td style="font-size:12px;color:var(--text2)">${r[2]}</td>
+        <td style="font-size:12px">${r[3]}</td>
+        <td style="font-size:12px;color:var(--text2)">${r[4]||''}</td>
+        <td><span class="badge ${r[5]==='Approved'?'badge-ok':r[5]==='Rejected'?'badge-critical':'badge-pending'}">${r[5]||'Pending'}</span></td>
+        ${can('approve') && r[5]==='Pending' ? `<td><div style="display:flex;gap:6px">
+          <button class="btn btn-primary btn-sm" onclick="approveRetirement(${i+2},'Approved')">Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="approveRetirement(${i+2},'Rejected')">Reject</button>
+        </div></td>` : '<td></td>'}
+      </tr>`).join('')}</tbody>
+    </table>`;
+  });
+}
+
+function openRetire(toolId) {
+  document.getElementById('retire-tool-id').value = toolId;
+  openModal('modal-retire');
+}
+
+function submitRetirement() {
+  const toolId  = document.getElementById('retire-tool-id').value;
+  const reason  = document.getElementById('retire-reason').value;
+  const notes   = document.getElementById('retire-notes').value;
+  const date    = new Date().toISOString().split('T')[0];
+  const row     = [toolId, currentUser.name, date, reason, notes, 'Pending', ''];
+
+  if (CONFIG.SPREADSHEET_ID === 'YOUR_SPREADSHEET_ID') {
+    toast('Retirement request submitted (demo mode)');
+    closeModal('modal-retire');
+    return;
+  }
+  sheetsAppend(CONFIG.SHEETS.RETIREMENTS, row).then(() => {
+    toast('Retirement request submitted for approval');
+    closeModal('modal-retire');
+    renderRetirementsPage();
+  });
+}
+
+function approveRetirement(rowIdx, decision) {
+  sheetsUpdate(`${CONFIG.SHEETS.RETIREMENTS}!F${rowIdx}:G${rowIdx}`, [decision, currentUser.name]).then(() => {
+    toast(`Request ${decision.toLowerCase()} by ${currentUser.name}`);
+    if (decision === 'Approved') {
+      // Mark tool as retired in Tool Register
+      const toolId = allTools[rowIdx-2]?.[0];
+      // Implementation: find tool row and set Date Retired
+    }
+    renderRetirementsPage();
+  });
+}
+
+// ── USERS ──
+function renderUsersPage() {
+  const body = document.getElementById('users-body');
+  const users = allUsers.length ? allUsers : [];
+  body.innerHTML = `<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Added</th><th>Actions</th></tr></thead>
+    <tbody>${users.map((u,i) => `<tr>
+      <td style="font-weight:500">${u[0]}</td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--accent)">${u[1]}</td>
+      <td><span class="badge ${u[2]==='admin'?'badge-critical':u[2]==='manager'?'badge-low':u[2]==='operator'?'badge-ok':'badge-pending'}">${u[2]}</span></td>
+      <td style="font-size:12px;color:var(--text2)">${u[3]||'—'}</td>
+      <td><div style="display:flex;gap:6px">
+        <button class="btn btn-secondary btn-sm" onclick="openEditUser(${i})">Edit</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function openAddUser() {
+  document.getElementById('user-row-index').value = '';
+  document.getElementById('f-user-name').value = '';
+  document.getElementById('f-user-email').value = '';
+  document.getElementById('f-user-role').value = 'operator';
+  openModal('modal-user');
+}
+
+function openEditUser(i) {
+  const u = allUsers[i];
+  document.getElementById('user-row-index').value = i;
+  document.getElementById('f-user-name').value  = u[0];
+  document.getElementById('f-user-email').value = u[1];
+  document.getElementById('f-user-role').value  = u[2];
+  openModal('modal-user');
+}
+
+function saveUser() {
+  const name  = document.getElementById('f-user-name').value.trim();
+  const email = document.getElementById('f-user-email').value.trim();
+  const role  = document.getElementById('f-user-role').value;
+  if (!name || !email) { toast('Name and email required.', 'error'); return; }
+  const date  = new Date().toISOString().split('T')[0];
+  const values= [name, email, role, date];
+  const rowIdx= document.getElementById('user-row-index').value;
+
+  if (CONFIG.SPREADSHEET_ID === 'YOUR_SPREADSHEET_ID') {
+    if (rowIdx === '') { allUsers.push(values); } else { allUsers[parseInt(rowIdx)] = values; }
+    toast('User saved (demo mode)');
+    closeModal('modal-user');
+    renderUsersPage();
+    return;
+  }
+  const p = rowIdx === ''
+    ? sheetsAppend(CONFIG.SHEETS.USERS, values)
+    : sheetsUpdate(`${CONFIG.SHEETS.USERS}!A${parseInt(rowIdx)+2}:D${parseInt(rowIdx)+2}`, values);
+  p.then(() => {
+    toast('User saved successfully');
+    closeModal('modal-user');
+    loadAll();
+    renderUsersPage();
+  });
+}
+
+// ── TOOL ADD / EDIT ──
+function openAddTool() {
+  document.getElementById('modal-tool-title').textContent = 'Add New Tool';
+  document.getElementById('tool-row-index').value = '';
+  ['f-tool-id','f-tool-desc','f-tool-dia','f-tool-maxrc','f-tool-rc','f-tool-parts','f-tool-notes','f-tool-lastrc']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  openModal('modal-tool');
+}
+
+function openEditTool(rowIdx) {
+  const t = allTools[rowIdx - 5];
+  if (!t) return;
+  document.getElementById('modal-tool-title').textContent = 'Edit Tool — ' + t[0];
+  document.getElementById('tool-row-index').value = rowIdx;
+  document.getElementById('f-tool-id').value    = t[0];
+  document.getElementById('f-tool-desc').value  = t[1];
+  document.getElementById('f-tool-type').value  = t[2];
+  document.getElementById('f-tool-mat').value   = t[3];
+  document.getElementById('f-tool-dia').value   = t[4];
+  document.getElementById('f-tool-maxrc').value = t[5];
+  document.getElementById('f-tool-rc').value    = t[6];
+  document.getElementById('f-tool-parts').value = t[9];
+  document.getElementById('f-tool-lastrc').value= t[10]||'';
+  document.getElementById('f-tool-notes').value = t[13]||'';
+  openModal('modal-tool');
+}
+
+function saveTool() {
+  const id    = document.getElementById('f-tool-id').value.trim();
+  const desc  = document.getElementById('f-tool-desc').value.trim();
+  const type  = document.getElementById('f-tool-type').value;
+  const mat   = document.getElementById('f-tool-mat').value;
+  const dia   = document.getElementById('f-tool-dia').value;
+  const maxrc = document.getElementById('f-tool-maxrc').value;
+  const rc    = document.getElementById('f-tool-rc').value;
+  const parts = document.getElementById('f-tool-parts').value;
+  const lastrc= document.getElementById('f-tool-lastrc').value;
+  const notes = document.getElementById('f-tool-notes').value;
+  if (!id || !desc) { toast('Tool ID and description required.', 'error'); return; }
+
+  const rem  = (parseInt(maxrc)||0) - (parseInt(rc)||0);
+  const pct  = maxrc > 0 ? rem/maxrc : 0;
+  const values = [id, desc, type, mat, dia, maxrc, rc, rem, pct, parts, lastrc, '', '', notes];
+  const rowIdx = document.getElementById('tool-row-index').value;
+
+  if (CONFIG.SPREADSHEET_ID === 'YOUR_SPREADSHEET_ID') {
+    if (rowIdx === '') { allTools.push(values); } else { allTools[parseInt(rowIdx)-5] = values; }
+    toast('Tool saved (demo mode)');
+    closeModal('modal-tool');
+    renderDashboard();
+    renderToolsTable();
+    return;
+  }
+  const p = rowIdx === ''
+    ? sheetsAppend(CONFIG.SHEETS.TOOLS, values)
+    : sheetsUpdate(`${CONFIG.SHEETS.TOOLS}!A${rowIdx}:N${rowIdx}`, values);
+  p.then(() => {
+    toast('Tool saved successfully');
+    closeModal('modal-tool');
+    loadAll();
+  });
+}
+
+// ── Close modals on bg click ──
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); });
+});
+</script>
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>
